@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fablab inclusif, espace 3D</title>
-<meta name="claude:search" content="Visite 3D interactive d'un fablab qui conçoit des aménagements de poste de travail. On tourne autour de l'atelier et on ouvre chaque poste : accueil, imprimante 3D, découpeuse et graveuse laser, fraiseuse, soudure, air chaud, IA embarquée et PC. Navigation au clavier, à la souris ou au doigt, avec une description texte de chaque poste.">
+<meta name="claude:search" content="Visite 3D interactive d'un fablab qui conçoit des aménagements de poste de travail. On tourne autour de l'atelier et on ouvre chaque poste : accueil, imprimante 3D, découpeuse et graveuse laser, fraiseuse, soudure, air chaud, exosquelette, IA embarquée et PC, dans une ambiance claire avec des plantes. Navigation au clavier, à la souris ou au doigt, avec une description texte de chaque poste.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -18,22 +18,22 @@ header{background:var(--sky);color:#10223a;padding:14px clamp(16px,3vw,28px);dis
 header h1{font-size:clamp(24px,3.4vw,36px);font-weight:700}
 header p{margin:0;font-size:15px;max-width:60ch}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:560px}
-#stage{position:relative;overflow:hidden;background:#0b1726;touch-action:none}
+#stage{position:relative;overflow:hidden;background:#eaf0f4;touch-action:none}
 canvas{display:block;width:100%;height:100%;outline:none}
 #stage:focus-within canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--orange)}
-.hot{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px 6px 6px;border:0;border-radius:20px;background:#ffffffee;color:#10223a;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px #0006;transition:background .2s}
-.hot b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#10223a;color:#fff;font-size:13px}
+.hot{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px 4px 4px;border:1px solid #10223a14;border-radius:16px;background:#ffffffd9;backdrop-filter:blur(6px);color:#10223a;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #10223a1f;transition:background .2s}
+.hot b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4fb3e8;color:#10223a;font-size:12px}
 .hot[aria-pressed=true]{background:var(--orange);color:#10223a}
-.hot[aria-pressed=true] b{background:#10223a}
+.hot[aria-pressed=true] b{background:#10223a;color:#fff}
 .hot:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .hot.hide{display:none}
 #help{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
-#help span{background:#0b1726cc;color:#e8f1fa;font-size:13px;padding:6px 10px;border-radius:8px}
+#help span{background:#ffffffcc;backdrop-filter:blur(6px);color:#10223a;font-size:13px;padding:6px 10px;border-radius:8px}
 #overview{position:absolute;top:12px;right:12px}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .btn.solid{background:var(--orange);border-color:var(--orange);color:#10223a}
-#stage .btn{background:#ffffff;border-color:#fff;color:#10223a}
+#stage .btn{background:#ffffffd9;border:1px solid #10223a1f;color:#10223a;backdrop-filter:blur(6px)}
 aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:auto}
 nav{padding:16px;border-bottom:1px solid var(--line)}
 nav h2{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--muted);margin-bottom:8px}
@@ -52,7 +52,7 @@ nav button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 #card dd{margin:0}
 #card .row{display:flex;gap:8px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:#e8f1fa;font-size:16px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#10223a;font-size:16px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}nav ol{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -65,7 +65,7 @@ nav button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 <main>
   <section id="stage" aria-label="Vue 3D de l'atelier">
     <div id="loading">Chargement de la scène 3D…</div>
-    <canvas id="c" tabindex="0" role="img" aria-label="Vue 3D du fablab. Dix postes sont disposés dans l'atelier : l'accueil, les machines de fabrication, l'électronique, l'IA embarquée et les PC. Utilisez la liste des postes ou les touches 1 à 9 et 0 pour les visiter."></canvas>
+    <canvas id="c" tabindex="0" role="img" aria-label="Vue 3D du fablab. Dix postes sont disposés dans l'atelier : l'accueil, les machines de fabrication, l'électronique, l'exosquelette, l'IA embarquée et les PC, au milieu de plantes. Utilisez la liste des postes ou les touches 1 à 9 et 0 pour les visiter."></canvas>
     <div id="hots"></div>
     <div id="help">
       <span>Glisser pour tourner · molette ou pincement pour zoomer · touches 1 à 9 et 0, flèches ← → · Échap pour la vue d'ensemble</span>
@@ -114,10 +114,10 @@ const STATIONS=[
   a:["Le poste","Un souffle d'air chaud réglable pour souder et dessouder les petits composants montés en surface."],
   b:["À quoi il nous sert","Monter les composants des cartes sur mesure, récupérer des pièces et réparer."],
   c:["Exemple d'aménagement","Modifier une aide technique électronique existante plutôt que de la racheter."]},
- {name:'DCT',short:'DCT',tag:'Équipement à préciser',pos:[3.5,.5],
-  a:["Le poste","Description à compléter."],
-  b:["À quoi il nous sert","À compléter."],
-  c:["Exemple d'aménagement","À compléter."]},
+ {name:'Espace exosquelette bassin-jambes',short:'Exosquelette',tag:'Assistance à la marche et au port de charge',pos:[3.5,.5],r:3.6,
+  a:["Le poste","Un exosquelette motorisé qui se fixe au bassin et aux jambes, avec des moteurs aux hanches et aux genoux, et un espace d'essai avec barres parallèles."],
+  b:["À quoi il nous sert","Essayer et régler l'exosquelette avec la personne, et fabriquer sur mesure les pièces de contact : coques, sangles, attaches."],
+  c:["Exemples d'aménagement","Soulager les jambes d'un salarié qui travaille debout ou porte des charges, accompagner une reprise de la marche, en lien avec le médecin du travail."]},
  {name:'NVIDIA Jetson Thor',short:'Jetson Thor',tag:'IA embarquée',pos:[8,.5],
   a:["La machine","Ordinateur NVIDIA conçu pour faire tourner l'IA directement sur l'appareil : vision, voix et robotique."],
   b:["À quoi il nous sert","Développer des assistants qui fonctionnent sur place, sans envoyer de données dans le cloud."],
@@ -148,43 +148,63 @@ const T=THREE;
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.outputEncoding=T.sRGBEncoding;
+renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 const scene=new T.Scene();
-scene.background=new T.Color('#0b1726');
-scene.fog=new T.Fog('#0b1726',32,64);
-const camera=new T.PerspectiveCamera(45,1,.1,200);
+scene.background=new T.Color('#eaf0f4');
+scene.fog=new T.Fog('#eaf0f4',45,90);
+const camera=new T.PerspectiveCamera(42,1,.1,200);
 
-scene.add(new T.HemisphereLight('#cfe9ff','#2a3a4f',.75));
-const sun=new T.DirectionalLight('#ffffff',.9);sun.position.set(8,16,10);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15});
-scene.add(sun);
+scene.add(new T.HemisphereLight('#ffffff','#cdbda4',.5));
+const sun=new T.DirectionalLight('#fff1dc',1.25);sun.position.set(9,18,12);sun.castShadow=true;
+sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=4;
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});scene.add(sun);
+const fill=new T.DirectionalLight('#dcecff',.35);fill.position.set(-10,8,-6);scene.add(fill);
 
-const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.05},o));
-const glow=c=>M(c,{emissive:c,emissiveIntensity:.8});
-const mats={floor:M('#dfe6ec',{roughness:.9}),wall:M('#f4f7fa'),wood:M('#c99a62'),dark:M('#10223a'),black:M('#1d232b'),grey:M('#8796a6'),light:M('#c9d2db'),metal:M('#b9c4cf',{metalness:.6,roughness:.35}),sky:M('#4fb3e8'),orange:M('#ff7a1a'),white:M('#ffffff'),green:M('#2e8b57'),glass:M('#9fd3f0',{transparent:true,opacity:.35,roughness:.1}),screen:M('#16304d',{emissive:'#2f7fb4',emissiveIntensity:.35}),laser:glow('#ff3b30')};
-function box(w,h,d,m,x,y,z,p=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
-function cyl(r,h,m,x,y,z,p=scene,seg=24){const o=new T.Mesh(new T.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:0},o));
+const glow=c=>M(c,{emissive:c,emissiveIntensity:.9});
+const mats={floor:null,wall:M('#eef2f5',{roughness:.95}),wood:M('#e6cfa7',{roughness:.6}),dark:M('#4a5666'),black:M('#2c323a',{roughness:.5}),grey:M('#a7b3bf'),light:M('#dde3e9'),metal:M('#c9d1d9',{metalness:.7,roughness:.3}),sky:M('#8cc8ea'),orange:M('#ff8a3d'),white:M('#ffffff',{roughness:.5}),green:M('#3d9a6a'),glass:M('#cfe9f7',{transparent:true,opacity:.3,roughness:.05}),screen:M('#22405e',{emissive:'#4a9fd4',emissiveIntensity:.35,roughness:.2}),laser:glow('#ff3b30')};
+
+// boîtes aux arêtes arrondies (géométries mises en cache)
+const gcache=new Map();
+function rgeo(w,h,d){const m=Math.min(w,h,d);if(m<.05)return new T.BoxGeometry(w,h,d);
+ const key=[w,h,d].map(v=>v.toFixed(3)).join();if(gcache.has(key))return gcache.get(key);
+ const r=Math.min(.04,m*.25),k=3,n=2*k+1,H=[w/2,h/2,d/2],g=new T.BoxGeometry(1,1,1,n,n,n),p=g.attributes.position,no=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3(),dv=new T.Vector3();
+ for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)].map((u,ax)=>{const id=Math.round((u+.5)*n);return id<=k?-H[ax]+r*id/k:H[ax]-r*(n-id)/k});
+  v.set(a[0],a[1],a[2]);c.set(Math.max(r-H[0],Math.min(H[0]-r,v.x)),Math.max(r-H[1],Math.min(H[1]-r,v.y)),Math.max(r-H[2],Math.min(H[2]-r,v.z)));
+  dv.subVectors(v,c);if(dv.lengthSq()>1e-12){dv.normalize();v.copy(c).addScaledVector(dv,r);no.setXYZ(i,dv.x,dv.y,dv.z)}p.setXYZ(i,v.x,v.y,v.z)}
+ gcache.set(key,g);return g}
+function box(w,h,d,m,x,y,z,p=scene){const o=new T.Mesh(rgeo(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cyl(r,h,m,x,y,z,p=scene,seg=32){const o=new T.Mesh(new T.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function sub(p,x,y,z,ry=0){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);return g}
+
+// parquet clair dessiné
+{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+ x.fillStyle='#dcc6a2';x.fillRect(0,0,1024,1024);
+ for(let r=0;r<16;r++){let off=(r*397)%1024;for(let k=-1;k<3;k++){const l=off+k*512-512;const v=(r*31+k*17)%9;x.fillStyle=`hsl(34,${36+v}%,${74-v*.8}%)`;x.fillRect(l,r*64,512,64);x.fillStyle='#c4a982';x.fillRect(l,r*64,2,64)}x.fillStyle='#c2a67e';x.fillRect(0,r*64,1024,2)}
+ const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5,4);tex.encoding=T.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ mats.floor=M('#ffffff',{map:tex,roughness:.8})}
 
 // salle
 const floor=new T.Mesh(new T.PlaneGeometry(26,20),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const lane=new T.Mesh(new T.PlaneGeometry(24,1.2),M('#4fb3e8',{roughness:.9}));lane.rotation.x=-Math.PI/2;lane.position.set(0,.005,-2.4);lane.receiveShadow=true;scene.add(lane);
+const lane=new T.Mesh(new T.PlaneGeometry(24,1.1),M('#cfe8f6',{roughness:.9}));lane.rotation.x=-Math.PI/2;lane.position.set(0,.004,-2.4);lane.receiveShadow=true;scene.add(lane);
 box(26,4,.3,mats.wall,0,2,-9);box(.3,4,20,mats.wall,-13,2,0);
-for(const x of[-8,0,8])box(4,1.8,.05,M('#9fd3f0',{emissive:'#4fb3e8',emissiveIntensity:.25}),x,2.6,-8.84);
-box(.05,1.8,4,M('#9fd3f0',{emissive:'#4fb3e8',emissiveIntensity:.25}),-12.84,2.4,2);
-box(6,.7,.06,mats.orange,0,3.6,-8.82);
-for(let i=0;i<3;i++){box(.5,.06,5,mats.wood,-12.6,1+i*.8,-4.5);for(let k=0;k<4;k++)box(.35,.3,.35,[mats.sky,mats.orange,mats.white,mats.grey][(i+k)%4],-12.6,1.2+i*.8,-6.5+k*1.2)}
-for(const x of[-8,-2.8,2.8,8])for(const z of[-4.5,.5,5])box(1.6,.05,.3,M('#ffffff',{emissive:'#ffffff',emissiveIntensity:.8}),x,4.2,z);
+box(26,.12,.32,mats.wood,0,.06,-8.84);box(.32,.12,20,mats.wood,-12.84,.06,0);
+const win=M('#d6ecf9',{emissive:'#bfe3f8',emissiveIntensity:.5,roughness:.1});
+for(const x of[-8,0,8]){box(4.2,2.2,.06,mats.white,x,2.5,-8.83);box(4,2,.06,win,x,2.5,-8.8);box(.05,2,.08,mats.white,x,2.5,-8.78)}
+box(.06,2.2,4.2,mats.white,-12.83,2.5,2);box(.06,2,4,win,-12.8,2.5,2);
+box(5,.5,.04,mats.orange,0,3.75,-8.82);
+for(let i=0;i<3;i++){box(.5,.05,5,mats.wood,-12.6,1+i*.8,-4.5);for(let k=0;k<3;k++)box(.32,.28,.32,[mats.sky,mats.white,mats.light][(i+k)%3],-12.6,1.17+i*.8,-6.3+k*1.1)}
 
-function table(g,w=2.6,d=1.2,h=.9,top=mats.wood){box(w,.06,d,top,0,h,0,g);for(const sx of[-1,1])for(const sz of[-1,1])box(.06,h,.06,mats.dark,sx*(w/2-.1),h/2,sz*(d/2-.1),g)}
-function monitor(g,x,y,z,ry=0){const m=sub(g,x,y,z,ry);box(.9,.55,.04,mats.screen,0,.42,0,m);box(.06,.3,.06,mats.dark,0,.14,-.05,m);box(.3,.02,.2,mats.dark,0,.01,-.05,m);return m}
-function chair(g,x,z,ry=0){const c=sub(g,x,0,z,ry);cyl(.04,.45,mats.dark,0,.23,0,c);box(.5,.08,.5,mats.sky,0,.5,0,c);box(.5,.55,.06,mats.sky,0,.8,-.24,c);cyl(.3,.03,mats.dark,0,.02,0,c,5)}
+function table(g,w=2.6,d=1.2,h=.9,top=mats.wood){box(w,.05,d,top,0,h,0,g);for(const sx of[-1,1])for(const sz of[-1,1])cyl(.025,h,mats.dark,sx*(w/2-.12),h/2,sz*(d/2-.12),g,16)}
+function monitor(g,x,y,z,ry=0){const m=sub(g,x,y,z,ry);box(.9,.55,.035,mats.black,0,.44,0,m);box(.86,.5,.01,mats.screen,0,.44,.02,m);cyl(.02,.3,mats.grey,0,.15,-.05,m,12);box(.28,.015,.18,mats.grey,0,.01,-.05,m);return m}
+function chair(g,x,z,ry=0){const c=sub(g,x,0,z,ry);cyl(.03,.42,mats.grey,0,.22,0,c,16);box(.48,.07,.48,mats.sky,0,.48,0,c);box(.46,.5,.06,mats.sky,0,.78,-.22,c);
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const l=box(.3,.025,.04,mats.grey,Math.sin(a)*.13,.03,Math.cos(a)*.13,c);l.rotation.y=a+Math.PI/2}}
 function pcb(g,x,y,z,w=.4,d=.3){const b=box(w,.02,d,mats.green,x,y,z,g);for(let i=0;i<4;i++)box(.05,.02,.05,mats.black,x-w/3+i*w/5,y+.02,z,g);return b}
 const anim=[];
 
 const BUILD=[
 // 1 accueil
-g=>{cyl(.9,.05,mats.white,0,.75,0,g,40);cyl(.06,.75,mats.dark,0,.37,0,g);
+g=>{const rug=new T.Mesh(new T.CircleGeometry(2.1,64),M('#dbe9f2',{roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.y=.006;rug.receiveShadow=true;g.add(rug);cyl(.9,.05,mats.white,0,.75,0,g,64);cyl(.06,.75,mats.dark,0,.37,0,g);
  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4;chair(g,Math.sin(a)*1.3,Math.cos(a)*1.3,a+Math.PI)}
  box(.5,.02,.35,mats.white,.2,.79,.1,g);box(.3,.02,.2,mats.sky,-.3,.79,-.2,g);
  const wb=sub(g,2.4,0,-.4,-Math.PI/2);box(2,1.2,.05,mats.white,0,1.6,0,wb);for(const sx of[-1,1])box(.05,2.1,.05,mats.dark,sx*1,1.05,0,wb);
@@ -239,10 +259,30 @@ g=>{table(g,2.6,1.1);chair(g,0,1,Math.PI);
  const hot=new T.Mesh(new T.SphereGeometry(.06,12,12),M('#ff7a1a',{emissive:'#ff7a1a',emissiveIntensity:.8,transparent:true,opacity:.5}));hot.position.set(.15,.99,.0);g.add(hot);
  pcb(g,.15,.94,0,.3,.25);box(.4,.12,.25,mats.dark,.9,.99,-.3,g);
  anim.push(t=>{const s=1+Math.sin(t*5)*.3;hot.scale.set(s,s*.6,s);hot.material.opacity=.3+Math.sin(t*5)*.2})},
-// 8 DCT
-g=>{table(g,2.6,1.1);chair(g,0,1,Math.PI);monitor(g,-.5,.93,-.35);
- box(.8,.45,.5,mats.light,.6,1.16,-.2,g);box(.5,.25,.01,mats.screen,.6,1.2,.06,g);
- for(let k=0;k<3;k++)cyl(.03,.04,[mats.orange,mats.sky,mats.white][k],.35+k*.12,1.0,.1,g,12).rotation.x=Math.PI/2;},
+// 8 exosquelette bassin-jambes
+g=>{const mat=new T.Mesh(rgeo(3.2,.03,2.2),M('#bcd9ea',{roughness:.95}));mat.position.y=.015;mat.receiveShadow=true;g.add(mat);
+ for(const sz of[-1,1]){for(const sx of[-1.2,1.2])cyl(.025,.95,mats.metal,sx,.475,sz*.55,g,16);const rail=cyl(.022,2.5,mats.white,0,.95,sz*.55,g,16);rail.rotation.z=Math.PI/2}
+ const skin=M('#e7ebef',{roughness:.6}),fr=M('#f2f4f6',{roughness:.35}),acc=mats.sky,mot=M('#3a4554',{roughness:.4,metalness:.3});
+ const body=sub(g,0,0,0);
+ const pel=sub(body,0,.95,0);box(.34,.2,.2,skin,0,0,0,pel);box(.32,.48,.18,skin,0,.36,0,pel);const hd=new T.Mesh(new T.SphereGeometry(.11,32,24),skin);hd.position.set(0,.78,0);hd.castShadow=true;pel.add(hd);
+ for(const sx of[-1,1]){const arm=cyl(.04,.5,skin,sx*.22,.32,.08,pel,16);arm.rotation.x=-.5;arm.rotation.z=sx*.15}
+ // ceinture et sac batterie
+ box(.42,.1,.28,fr,0,0,0,pel);box(.44,.04,.3,acc,0,.06,0,pel);box(.26,.22,.09,mot,0,.08,-.17,pel);box(.06,.02,.01,glow('#4fd18b'),.07,.15,-.22,pel);
+ const legs=[];
+ for(const sx of[-1,1]){const hip=sub(pel,sx*.1,-.06,0);
+  cyl(.07,.42,skin,0,-.21,0,hip,20);
+  const hm=cyl(.06,.06,mot,sx*.13,0,0,hip,24);hm.rotation.z=Math.PI/2;cyl(.035,.065,acc,sx*.13,0,0,hip,24).rotation.z=Math.PI/2;
+  box(.035,.4,.06,fr,sx*.13,-.21,0,hip);
+  const st=new T.Mesh(new T.TorusGeometry(.085,.014,8,32),acc);st.rotation.x=Math.PI/2;st.position.y=-.2;hip.add(st);
+  const knee=sub(hip,0,-.43,0);
+  const km=cyl(.05,.05,mot,sx*.13,0,0,knee,24);km.rotation.z=Math.PI/2;
+  cyl(.056,.42,skin,0,-.21,0,knee,20);box(.03,.38,.05,fr,sx*.12,-.21,0,knee);
+  const st2=new T.Mesh(new T.TorusGeometry(.07,.012,8,32),acc);st2.rotation.x=Math.PI/2;st2.position.y=-.24;knee.add(st2);
+  const foot=box(.11,.06,.26,skin,0,-.45,.05,knee);box(.13,.015,.28,fr,0,-.485,.05,knee);
+  legs.push([hip,knee])}
+ // tablette de réglage
+ const st=sub(g,1.7,0,.2);cyl(.02,1.1,mats.grey,0,.55,0,st,12);const tab=box(.3,.2,.02,mats.black,0,1.15,0,st);tab.rotation.x=-.6;box(.27,.17,.005,mats.screen,0,1.155,.012,st).rotation.x=-.6;
+ anim.push(t=>{const w=t*1.6;legs.forEach(([h,k],i)=>{const ph=w+i*Math.PI;h.rotation.x=-Math.sin(ph)*.32;k.rotation.x=Math.max(0,Math.sin(ph+1.2))*.55});pel.position.y=.95+Math.abs(Math.sin(w))*.015})},
 // 9 Jetson Thor
 g=>{table(g,2.6,1.1);chair(g,-.6,1,Math.PI);monitor(g,-.7,.93,-.35);
  box(.32,.1,.24,mats.black,.05,.98,-.1,g);for(let k=0;k<6;k++)box(.02,.06,.22,mats.grey,-.06+k*.045,1.06,-.1,g);
@@ -256,10 +296,31 @@ g=>{table(g,2.6,1.1);chair(g,-.6,1,Math.PI);monitor(g,-.7,.93,-.35);
 // 10 station PC
 g=>{box(4.4,.06,1.1,mats.wood,0,.9,0,g);for(const sx of[-2.1,0,2.1])for(const sz of[-1,1])box(.06,.9,.06,mats.dark,sx,.45,sz*.45,g);
  for(let k=0;k<3;k++){const x=-1.45+k*1.45;monitor(g,x,.93,-.3);box(.6,.03,.2,mats.dark,x,.95,.1,g);box(.08,.03,.12,mats.dark,x+.45,.95,.12,g);chair(g,x,.95,Math.PI);box(.2,.45,.45,mats.black,x+.55,.23,-.2,g)}
- box(.6,.04,.25,M('#ffd23f'),-1.45,.97,.32,g);for(let k=0;k<6;k++)cyl(.04,.03,mats.orange,-1.65+(k%3)*.2,1.0,.27+(k<3?0:.1),g,12);}
+ box(.6,.04,.25,mats.white,-1.45,.97,.32,g);for(let k=0;k<6;k++)cyl(.04,.03,mats.orange,-1.65+(k%3)*.2,1.0,.27+(k<3?0:.1),g,12);}
 ];
 
 const stGroups=STATIONS.map((s,i)=>{const g=sub(scene,s.pos[0],0,s.pos[1]);g.userData.i=i;BUILD[i](g);return g});
+// plantes
+const leafM=['#5c9e6b','#79b884','#4a8a5c','#8cc79a'].map(c=>M(c,{roughness:.8,flatShading:true}));
+const potM={white:M('#f4f2ee',{roughness:.5}),clay:M('#d99470',{roughness:.85}),sage:M('#b9cfc0',{roughness:.7})};
+function pot(g,r,h,m){const o=new T.Mesh(new T.CylinderGeometry(r,r*.78,h,32),m);o.position.y=h/2;o.castShadow=o.receiveShadow=true;g.add(o);
+ const soil=new T.Mesh(new T.CircleGeometry(r*.92,32),M('#6b5444'));soil.rotation.x=-Math.PI/2;soil.position.y=h-.03;g.add(soil);return h}
+function leafBall(g,r,x,y,z,i){const o=new T.Mesh(new T.IcosahedronGeometry(r,1),leafM[i%4]);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
+function plant(x,z,kind,s=1,potKind='white'){const g=sub(scene,x,0,z,(x*7+z*3)%6);g.scale.setScalar(s);const fol=sub(g,0,0,0);
+ if(kind==='tree'){const h=pot(g,.3,.55,potM[potKind]);const tr=cyl(.03,1.2,M('#8a6a4e'),0,h+.55,0,g,10);
+  [[0,1.75,0,.38],[.25,1.5,.1,.3],[-.22,1.55,-.12,.32],[.05,2.0,-.1,.28],[-.1,1.3,.22,.25],[.2,1.85,-.2,.24]].forEach(([a,b,c,r],i)=>leafBall(fol,r,a,b+h-.55,c,i))}
+ else if(kind==='snake'){const h=pot(g,.22,.4,potM[potKind]);for(let i=0;i<9;i++){const L=.7+((i*37)%5)*.12;const l=new T.Mesh(new T.ConeGeometry(.07,L,4),leafM[i%2?0:2]);l.scale.z=.3;const a=i/9*Math.PI*2;l.position.set(Math.sin(a)*.09,h+L/2-.03,Math.cos(a)*.09);l.rotation.set(Math.cos(a)*.12,a,-Math.sin(a)*.12);l.castShadow=true;fol.add(l)}}
+ else if(kind==='palm'){const h=pot(g,.26,.45,potM[potKind]);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,tilt=.5+(i%3)*.15;const st=sub(fol,0,h,0,a);const s2=sub(st,0,0,0);s2.rotation.x=tilt;
+   const stem=cyl(.012,.7,leafM[2],0,.35,0,s2,6);const lf=new T.Mesh(new T.SphereGeometry(.5,16,8),leafM[i%2?1:0]);lf.scale.set(.18,.03,.55);lf.position.set(0,.75,.18);lf.rotation.x=-.9;lf.castShadow=true;s2.add(lf)}}
+ else if(kind==='bush'){const h=pot(g,.32,.35,potM[potKind]);[[0,.35,0,.34],[.22,.25,.1,.26],[-.2,.28,-.08,.27],[.05,.55,-.05,.25],[-.08,.2,.22,.22]].forEach(([a,b,c,r],i)=>leafBall(fol,r,a,b+h,c,i+1))}
+ else if(kind==='mini'){const h=pot(g,.07,.1,potM[potKind]);[[0,.06,0,.06],[.04,.04,.03,.045],[-.04,.05,-.02,.045]].forEach(([a,b,c,r],i)=>leafBall(fol,r,a,b+h,c,i))}
+ else if(kind==='hang'){const h=pot(g,.12,.16,potM[potKind]);for(let v=0;v<5;v++){const a=v/5*Math.PI*2;for(let k=0;k<6;k++)leafBall(fol,.045,Math.sin(a)*(.12+k*.008),h-k*.09,Math.cos(a)*(.12+k*.008),v+k)}}
+ const ph=x*1.3+z;anim.push(t=>{fol.rotation.z=Math.sin(t*.7+ph)*.015;fol.rotation.x=Math.cos(t*.5+ph)*.012});return g}
+[[-12.2,-8.3,'tree',1.1,'clay'],[12,-8.2,'palm',1.2,'white'],[-5.4,-7.9,'snake',1,'sage'],[5.4,-7.9,'snake',1,'white'],
+ [-12.1,6.5,'palm',1.1,'clay'],[11.2,.6,'tree',1,'white'],[11.3,5.5,'bush',1.1,'sage'],[-12.2,-1.2,'bush',1,'white'],
+ [1.1,6.8,'snake',.9,'clay'],[-8.4,7,'tree',.9,'sage'],[6.2,6.6,'palm',.9,'sage'],[0,-7.9,'bush',.8,'clay']].forEach(a=>plant(...a));
+// petites plantes sur les tables et étagères
+[[3.5,.79,5,'mini'],[-6.9,.93,5.35,'mini'],[9.2,.93,.15,"mini"],[-12.6,2.63,-2.6,'hang'],[-12.6,1.83,-2.6,'hang']].forEach(([x,y,z,k])=>{const g=plant(x,z,k,1,k==='hang'?'white':'clay');g.position.y=y});
 
 // ---------- caméra ----------
 const OV={target:new T.Vector3(0,.6,-.3),r:24,th:.5,ph:.95};
@@ -285,7 +346,7 @@ function pick(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clie
 
 // ---------- postes ----------
 function go(i){cur=i;const s=STATIONS[i];
- setGoal({target:new T.Vector3(s.pos[0],1,s.pos[1]),r:5.4,th:shortest(cam.th,Math.atan2(s.pos[0]*.06,1)),ph:1.02});
+ setGoal({target:new T.Vector3(s.pos[0],1,s.pos[1]),r:s.r||5.4,th:shortest(cam.th,Math.atan2(s.pos[0]*.06,1)),ph:1.02});
  card.innerHTML=`<span class="tag">Poste ${i+1} sur ${N} · ${s.tag}</span><h2>${s.name}</h2>
 <dl>${[s.a,s.b,s.c].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>
 <div class="row"><button class="btn" type="button" id="prev">Poste précédent</button><button class="btn solid" type="button" id="next">Poste suivant</button></div>`;

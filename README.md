@@ -4,7 +4,7 @@ Nous sommes un fablab qui conçoit des solutions physiques et logicielles pour a
 
 ## Espace 3D interactif
 
-`index.html` est une visite 3D de l'atelier (Three.js r128, aucune compilation). Dix postes :
+`index.html` est une visite 3D de l'atelier (Three.js r128, aucune compilation), dans une ambiance claire avec parquet, grandes fenêtres et plantes. Dix postes :
 
 1. Espace accueil et diagnostic
 2. Imprimante 3D Bambu Lab X1
@@ -13,7 +13,7 @@ Nous sommes un fablab qui conçoit des solutions physiques et logicielles pour a
 5. Fraiseuse numérique
 6. Poste de soudure électronique
 7. Station à air chaud
-8. DCT (description à compléter)
+8. Espace exosquelette bassin-jambes
 9. NVIDIA Jetson Thor
 10. Station PC
 
