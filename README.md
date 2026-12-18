@@ -1,6 +1,6 @@
-# Hackathon : notre fablab inclusif
+# Hackathon : HANDY BUDDY
 
-Nous sommes un fablab qui conçoit des solutions physiques et logicielles pour adapter le poste ou l'environnement de travail de salariés en situation de handicap, à la demande de leur entreprise.
+HANDY BUDDY est un fablab qui conçoit des solutions physiques et logicielles pour adapter le poste ou l'environnement de travail de salariés en situation de handicap, à la demande de leur entreprise.
 
 ## Espace 3D interactif
 

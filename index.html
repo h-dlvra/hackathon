@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fablab inclusif, espace 3D</title>
-<meta name="claude:search" content="Visite 3D interactive d'un fablab qui conçoit des aménagements de poste de travail. On tourne autour de l'atelier et on ouvre chaque poste : accueil, imprimante 3D, découpeuse et graveuse laser, fraiseuse, soudure, air chaud, exosquelette, IA embarquée et PC, dans une ambiance claire avec des plantes. Navigation au clavier, à la souris ou au doigt, avec une description texte de chaque poste.">
+<title>HANDY BUDDY, le fablab en 3D</title>
+<meta name="claude:search" content="Visite 3D interactive du fablab HANDY BUDDY, qui conçoit des aménagements de poste de travail. On tourne autour de l'atelier et on ouvre chaque poste : accueil, imprimante 3D, découpeuse et graveuse laser, fraiseuse, soudure, air chaud, exosquelette, IA embarquée et PC, dans une ambiance claire avec des plantes. Navigation au clavier, à la souris ou au doigt, avec une description texte de chaque poste.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -59,13 +59,13 @@ nav button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 </head>
 <body>
 <header>
-  <h1>Notre fablab en 3D</h1>
+  <h1>HANDY BUDDY, le fablab en 3D</h1>
   <p>Un atelier où l'on conçoit, avec les salariés concernés, des solutions physiques et logicielles pour adapter leur poste de travail.</p>
 </header>
 <main>
   <section id="stage" aria-label="Vue 3D de l'atelier">
     <div id="loading">Chargement de la scène 3D…</div>
-    <canvas id="c" tabindex="0" role="img" aria-label="Vue 3D du fablab. Dix postes sont disposés dans l'atelier : l'accueil, les machines de fabrication, l'électronique, l'exosquelette, l'IA embarquée et les PC, au milieu de plantes. Utilisez la liste des postes ou les touches 1 à 9 et 0 pour les visiter."></canvas>
+    <canvas id="c" tabindex="0" role="img" aria-label="Vue 3D du fablab HANDY BUDDY. Dix postes sont disposés dans l'atelier : l'accueil, les machines de fabrication, l'électronique, l'exosquelette, l'IA embarquée et les PC, au milieu de plantes. Utilisez la liste des postes ou les touches 1 à 9 et 0 pour les visiter."></canvas>
     <div id="hots"></div>
     <div id="help">
       <span>Glisser pour tourner · molette ou pincement pour zoomer · touches 1 à 9 et 0, flèches ← → · Échap pour la vue d'ensemble</span>
@@ -135,7 +135,7 @@ let cur=-1;
 
 list.innerHTML=STATIONS.map((s,i)=>`<li><button type="button" data-i="${i}"><b>${i+1}</b>${s.name}</button></li>`).join('');
 hots.innerHTML=STATIONS.map((s,i)=>`<button class="hot" type="button" data-i="${i}" aria-pressed="false" tabindex="-1" aria-hidden="true"><b>${i+1}</b>${s.short}</button>`).join('');
-const overviewCard=()=>{card.innerHTML=`<span class="tag">Vue d'ensemble</span><h2>Bienvenue dans l'atelier</h2>
+const overviewCard=()=>{card.innerHTML=`<span class="tag">Vue d'ensemble</span><h2>Bienvenue chez HANDY BUDDY</h2>
 <p>Des entreprises nous confient une situation de travail difficile pour un salarié en situation de handicap. Nous concevons et fabriquons avec lui une solution physique ou logicielle, puis nous l'installons sur son poste.</p>
 <p>L'atelier compte ${N} postes, de l'accueil aux machines. Choisissez-en un dans la liste, cliquez sur une étiquette dans la vue 3D ou tapez son numéro (0 pour le 10).</p>
 <div class="row"><button class="btn solid" type="button" id="start">Commencer la visite</button></div>`;
@@ -194,9 +194,9 @@ const win=M('#d6ecf9',{emissive:'#bfe3f8',emissiveIntensity:.5,roughness:.1});
 for(const x of[-8,0,8]){box(4.2,2.2,.06,mats.white,x,2.5,-8.83);box(4,2,.06,win,x,2.5,-8.8);box(.05,2,.08,mats.white,x,2.5,-8.78)}
 box(.06,2.2,4.2,mats.white,-12.83,2.5,2);box(.06,2,4,win,-12.8,2.5,2);
 box(5,.5,.04,mats.orange,0,3.75,-8.82);
-{const c=document.createElement('canvas');c.width=1024;c.height=104;const x=c.getContext('2d');x.fillStyle='#ff8a3d';x.fillRect(0,0,1024,104);x.fillStyle='#ffffff';x.font='600 64px Outfit, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Fablab · solutions sur mesure',512,56);
+{const c=document.createElement('canvas');c.width=1024;c.height=104;const x=c.getContext('2d');x.fillStyle='#ff8a3d';x.fillRect(0,0,1024,104);x.fillStyle='#ffffff';x.font='700 72px Outfit, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('HANDY BUDDY',512,56);
  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;const sg=new T.Mesh(new T.PlaneGeometry(4.9,.5),new T.MeshBasicMaterial({map:tx,toneMapped:false}));sg.position.set(0,3.75,-8.79);scene.add(sg);
- document.fonts&&document.fonts.ready.then(()=>{x.fillStyle='#ff8a3d';x.fillRect(0,0,1024,104);x.fillStyle='#ffffff';x.fillText('Fablab · solutions sur mesure',512,56);tx.needsUpdate=true})}
+ document.fonts&&document.fonts.ready.then(()=>{x.fillStyle='#ff8a3d';x.fillRect(0,0,1024,104);x.fillStyle='#ffffff';x.fillText('HANDY BUDDY',512,56);tx.needsUpdate=true})}
 for(let i=0;i<3;i++){box(.5,.05,5,mats.wood,-12.6,1+i*.8,-4.5);for(let k=0;k<3;k++)box(.32,.28,.32,[mats.sky,mats.white,mats.light][(i+k)%3],-12.6,1.17+i*.8,-6.3+k*1.1)}
 
 function table(g,w=2.6,d=1.2,h=.9,top=mats.wood){box(w,.05,d,top,0,h,0,g);for(const sx of[-1,1])for(const sz of[-1,1])cyl(.025,h,mats.dark,sx*(w/2-.12),h/2,sz*(d/2-.12),g,16)}
