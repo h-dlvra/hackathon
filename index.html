@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fablab inclusif, espace 3D</title>
+<meta name="claude:search" content="Visite 3D interactive d'un fablab qui conçoit des aménagements de poste de travail. On tourne autour de l'atelier et on ouvre chaque poste de démonstration : boîtier de boutons programmables, imprimante 3D, alerte lumineuse, plan tactile, bureau réglable et espace d'accueil. Navigation au clavier, à la souris ou au doigt, avec une description texte de chaque poste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--muted:light-dark(#4a5b70,#a9bbcf);--sky:#4fb3e8;--orange:#ff7a1a;--panel:light-dark(#ffffff,#10223a);--line:light-dark(#d5e3ef,#24405f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+header{background:var(--sky);color:#10223a;padding:14px clamp(16px,3vw,28px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(24px,3.4vw,36px);font-weight:700}
+header p{margin:0;font-size:15px;max-width:60ch}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:560px}
+#stage{position:relative;overflow:hidden;background:#0b1726;touch-action:none}
+canvas{display:block;width:100%;height:100%;outline:none}
+#stage:focus-within canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--orange)}
+.hot{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px 6px 6px;border:0;border-radius:20px;background:#ffffffee;color:#10223a;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px #0006;transition:background .2s}
+.hot b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#10223a;color:#fff;font-size:13px}
+.hot[aria-pressed=true]{background:var(--orange);color:#10223a}
+.hot[aria-pressed=true] b{background:#10223a}
+.hot:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hot.hide{display:none}
+#help{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#help span{background:#0b1726cc;color:#e8f1fa;font-size:13px;padding:6px 10px;border-radius:8px}
+#overview{position:absolute;top:12px;right:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btn.solid{background:var(--orange);border-color:var(--orange);color:#10223a}
+#stage .btn{background:#ffffff;border-color:#fff;color:#10223a}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:auto}
+nav{padding:16px;border-bottom:1px solid var(--line)}
+nav h2{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--muted);margin-bottom:8px}
+nav ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+nav button{width:100%;min-height:44px;display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+nav button b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+nav button:hover{background:light-dark(#eef6fc,#16304d)}
+nav button[aria-current=true]{background:var(--sky);color:#10223a}
+nav button[aria-current=true] b{background:#10223a;color:#fff}
+nav button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+#card{padding:20px 16px 24px;display:grid;gap:14px}
+#card h2{font-size:clamp(26px,3vw,32px)}
+#card .tag{font-size:14px;font-weight:600;color:var(--orange)}
+#card dl{margin:0;display:grid;gap:10px}
+#card dt{font-weight:600;font-size:14px;color:var(--muted)}
+#card dd{margin:0}
+#card .row{display:flex;gap:8px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#e8f1fa;font-size:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}nav ol{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Notre fablab en 3D</h1>
+  <p>Un atelier où l'on conçoit, avec les salariés concernés, des solutions physiques et logicielles pour adapter leur poste de travail.</p>
+</header>
+<main>
+  <section id="stage" aria-label="Vue 3D de l'atelier">
+    <div id="loading">Chargement de la scène 3D…</div>
+    <canvas id="c" tabindex="0" role="img" aria-label="Vue 3D du fablab. Six postes de démonstration sont disposés dans l'atelier. Utilisez la liste des postes ou les touches 1 à 6 pour les visiter."></canvas>
+    <div id="hots"></div>
+    <div id="help">
+      <span>Glisser pour tourner · molette ou pincement pour zoomer · touches 1 à 6, flèches ← → · Échap pour la vue d'ensemble</span>
+    </div>
+    <button class="btn" id="overview" type="button">Vue d'ensemble</button>
+  </section>
+  <aside>
+    <nav aria-label="Postes de démonstration">
+      <h2 id="navt">Postes de l'atelier</h2>
+      <ol id="list" aria-labelledby="navt"></ol>
+    </nav>
+    <article id="card" aria-live="polite"></article>
+  </aside>
+</main>
+<p class="sr" id="live" aria-live="assertive"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const STATIONS=[
+ {id:'boutons',name:'Boîtier de boutons programmables',tag:'Mobilité réduite des mains',pos:[-6,0,-4],
+  pb:"Un salarié avec une mobilité réduite des doigts a du mal à enchaîner les raccourcis clavier de son logiciel métier.",
+  sol:"Un boîtier de six gros boutons, imprimé en 3D, relié en USB. Chaque bouton déclenche une action configurable (copier, valider, ouvrir un dossier).",
+  how:"Conception avec la personne, prototype en une journée, réglage des actions par un petit logiciel."},
+ {id:'impression',name:'Imprimante 3D',tag:'Fabrication sur mesure',pos:[0,0,-5.5],
+  pb:"Les aides techniques du commerce ne s'adaptent pas toujours à la main, au geste ou au matériel de chacun.",
+  sol:"On imprime des pièces sur mesure : poignées grossies, supports de téléphone, guides de souris, butées, boîtiers.",
+  how:"Mesures, modélisation, impression, essai avec la personne, puis nouvelle itération si besoin."},
+ {id:'alerte',name:'Alerte lumineuse',tag:'Surdité, malentendance',pos:[6,0,-4],
+  pb:"Une salariée sourde n'entend ni la sonnerie du téléphone, ni l'alarme, ni quelqu'un qui l'appelle à l'entrée de l'open space.",
+  sol:"Une colonne lumineuse et un bracelet vibrant qui réagissent à la sonnerie, à l'alarme incendie ou à un bouton d'appel posé chez les collègues.",
+  how:"Capteurs sonores et microcontrôleur, couleurs différentes selon l'événement."},
+ {id:'tactile',name:'Plan tactile',tag:'Déficience visuelle',pos:[6,0,3.5],
+  pb:"Un nouveau salarié malvoyant doit se repérer seul dans les bureaux et retrouver les salles.",
+  sol:"Un plan en relief des locaux avec textures, repères en braille et points sonores qui lisent le nom de la salle au toucher.",
+  how:"Plan dessiné à partir du plan d'évacuation, découpe laser et impression 3D, test sur place avec la personne."},
+ {id:'bureau',name:'Bureau réglable motorisé',tag:'Fauteuil roulant, douleurs dorsales',pos:[-6,0,3.5],
+  pb:"Un poste fixe est trop haut pour un fauteuil roulant, ou oblige à rester assis toute la journée malgré des douleurs.",
+  sol:"Un plateau qui monte et descend avec des hauteurs mémorisées, un bras d'écran et un repose-pieds adaptés.",
+  how:"Adaptation d'un bureau existant : motorisation, boutons de mémoire accessibles, câblage sécurisé."},
+ {id:'accueil',name:'Espace accueil et diagnostic',tag:'Point de départ de chaque projet',pos:[0,0,4.5],
+  pb:"L'entreprise sait qu'un poste ne convient pas, mais pas toujours ce qu'il faut changer.",
+  sol:"On reçoit le salarié et son employeur, on observe le poste, on écoute les besoins et on définit ensemble ce que l'on va fabriquer.",
+  how:"Entretien, visite du poste, cahier des charges, puis suivi après l'installation."}
+];
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card=$('#card'),list=$('#list'),hots=$('#hots'),live=$('#live'),stage=$('#stage'),cv=$('#c');
+let cur=-1;
+
+list.innerHTML=STATIONS.map((s,i)=>`<li><button type="button" data-i="${i}"><b>${i+1}</b>${s.name}</button></li>`).join('');
+hots.innerHTML=STATIONS.map((s,i)=>`<button class="hot" type="button" data-i="${i}" aria-pressed="false" tabindex="-1" aria-hidden="true"><b>${i+1}</b>${s.name}</button>`).join('');
+const overviewCard=()=>{card.innerHTML=`<span class="tag">Vue d'ensemble</span><h2>Bienvenue dans l'atelier</h2>
+<p>Des entreprises nous confient une situation de travail difficile pour un salarié en situation de handicap. Nous concevons et fabriquons avec lui une solution physique ou logicielle, puis nous l'installons sur son poste.</p>
+<p>Six postes de démonstration montrent ce que nous savons faire. Choisissez-en un dans la liste, cliquez sur une étiquette dans la vue 3D ou tapez son numéro.</p>
+<div class="row"><button class="btn solid" type="button" id="start">Commencer la visite</button></div>`;
+ $('#start').onclick=()=>go(0)};
+
+if(!window.THREE){$('#loading').textContent="La vue 3D n'a pas pu se charger. La liste des postes reste disponible à droite.";overviewCard();}
+else{
+$('#loading').remove();
+const T=THREE;
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.outputEncoding=T.sRGBEncoding;
+const scene=new T.Scene();
+scene.background=new T.Color('#0b1726');
+scene.fog=new T.Fog('#0b1726',30,60);
+const camera=new T.PerspectiveCamera(45,1,.1,200);
+
+// lights
+scene.add(new T.HemisphereLight('#cfe9ff','#2a3a4f',.75));
+const sun=new T.DirectionalLight('#ffffff',.9);sun.position.set(8,16,10);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});
+scene.add(sun);
+
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.05},o));
+const mats={floor:M('#dfe6ec',{roughness:.9}),wall:M('#f4f7fa'),wood:M('#c99a62'),dark:M('#10223a'),grey:M('#8796a6'),metal:M('#b9c4cf',{metalness:.6,roughness:.35}),sky:M('#4fb3e8'),orange:M('#ff7a1a'),white:M('#ffffff'),screen:M('#16304d',{emissive:'#2f7fb4',emissiveIntensity:.35})};
+function box(w,h,d,m,x,y,z,p=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cyl(r,h,m,x,y,z,p=scene,seg=24){const o=new T.Mesh(new T.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function group(x,z,ry=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);return g}
+
+// room
+const floor=new T.Mesh(new T.PlaneGeometry(24,18),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const lane=new T.Mesh(new T.PlaneGeometry(22,1.2),M('#4fb3e8',{roughness:.9}));lane.rotation.x=-Math.PI/2;lane.position.set(0,.005,-.2);lane.receiveShadow=true;scene.add(lane);
+box(24,4,.3,mats.wall,0,2,-9);box(.3,4,18,mats.wall,-12,2,0);
+for(const x of[-7,0,7]){box(4,1.8,.05,M('#9fd3f0',{emissive:'#4fb3e8',emissiveIntensity:.25}),x,2.4,-8.84)}
+box(.05,1.8,4,M('#9fd3f0',{emissive:'#4fb3e8',emissiveIntensity:.25}),-11.84,2.4,0);
+// wall sign
+box(6,.7,.06,mats.orange,0,3.4,-8.82);
+// shelves on left wall
+for(let i=0;i<3;i++){box(.5,.06,5,mats.wood,-11.6,1+i*.8,-5);for(let k=0;k<4;k++)box(.35,.3,.35,[mats.sky,mats.orange,mats.white,mats.grey][(i+k)%4],-11.6,1.2+i*.8,-7+k*1.2)}
+
+function table(g,w=2.6,d=1.2,h=.9,top=mats.wood){box(w,.06,d,top,0,h,0,g);for(const sx of[-1,1])for(const sz of[-1,1])box(.06,h,.06,mats.dark,sx*(w/2-.1),h/2,sz*(d/2-.1),g)}
+function monitor(g,x,y,z,ry=0){const m=new T.Group();m.position.set(x,y,z);m.rotation.y=ry;g.add(m);box(.9,.55,.04,mats.screen,0,.42,0,m);box(.06,.3,.06,mats.dark,0,.14,-.05,m);box(.3,.02,.2,mats.dark,0,.01,-.05,m);return m}
+function chair(g,x,z,ry=0){const c=new T.Group();c.position.set(x,0,z);c.rotation.y=ry;g.add(c);cyl(.04,.45,mats.dark,0,.23,0,c);box(.5,.08,.5,mats.sky,0,.5,0,c);box(.5,.55,.06,mats.sky,0,.8,-.24,c);cyl(.3,.03,mats.dark,0,.02,0,c,5)}
+
+const anim=[];
+
+// 1. boutons
+{const g=group(...[STATIONS[0].pos[0],STATIONS[0].pos[2]]);table(g);monitor(g,0,.93,-.35);chair(g,0,1,Math.PI);
+ box(.8,.06,.45,mats.dark,-.2,.96,.15,g);
+ const pad=box(.6,.1,.36,mats.white,.75,.98,.15,g);
+ const cols=['#ff7a1a','#4fb3e8','#ffd23f','#ff7a1a','#4fb3e8','#ffd23f'];const btns=[];
+ cols.forEach((c,i)=>{btns.push(cyl(.07,.06,M(c,{emissive:c,emissiveIntensity:.2}),.75+((i%3)-1)*.18,1.06,.15+(i<3?-.08:.08),g))});
+ anim.push(t=>{const k=Math.floor(t*1.5)%6;btns.forEach((b,i)=>{b.position.y=i===k?1.04:1.06;b.material.emissiveIntensity=i===k?.9:.2})});}
+
+// 2. imprimante 3D
+{const g=group(STATIONS[1].pos[0],STATIONS[1].pos[2]);table(g,3,1.3);
+ const fr=new T.Group();fr.position.set(-.5,.93,0);g.add(fr);
+ for(const sx of[-1,1])for(const sz of[-1,1])box(.06,1.1,.06,mats.dark,sx*.45,.55,sz*.45,fr);
+ box(.96,.06,.96,mats.dark,0,1.1,0,fr);
+ box(.8,.04,.8,mats.metal,0,.12,0,fr);
+ const gantry=box(.9,.06,.08,mats.grey,0,.5,0,fr);const head=box(.14,.16,.14,mats.orange,0,.5,0,fr);
+ const part=cyl(.16,.01,mats.sky,0,.15,0,fr,6);
+ // spools + printed parts
+ cyl(.22,.12,mats.orange,.4,1.05,-.2,g).rotation.x=Math.PI/2;
+ [[.6,.3,mats.sky],[.95,.25,mats.white],[1.2,.35,mats.orange]].forEach(([x,z,m])=>box(.14,.14,.14,m,x,1,z,g));
+ anim.push(t=>{const p=(t%12)/12;const h=.02+p*.4;part.scale.y=h/.01;part.position.y=.14+h/2;gantry.position.y=.16+h+.08;head.position.y=gantry.position.y;head.position.x=Math.sin(t*3)*.3;head.position.z=Math.cos(t*2.3)*.12});}
+
+// 3. alerte lumineuse
+{const g=group(STATIONS[2].pos[0],STATIONS[2].pos[2]);table(g);monitor(g,-.3,.93,-.35);chair(g,0,1,Math.PI);
+ box(.25,.05,.15,mats.dark,.6,.96,-.1,g);// phone
+ cyl(.05,1.6,mats.dark,1.6,.8,-.3,g);
+ const lampM=M('#ff7a1a',{emissive:'#ff7a1a',emissiveIntensity:.2,transparent:true,opacity:.95});
+ const lamp=cyl(.14,.4,lampM,1.6,1.8,-.3,g);
+ const pl=new T.PointLight('#ff7a1a',0,5);pl.position.set(1.6,1.9,-.3);g.add(pl);
+ const band=new T.Mesh(new T.TorusGeometry(.08,.025,8,20),mats.sky);band.position.set(.3,.98,.3);band.rotation.x=Math.PI/2;g.add(band);
+ anim.push(t=>{const on=reduce?.6:((t%4)<1.6?(Math.sin(t*12)>0?1:.15):.1);lampM.emissiveIntensity=on*1.6;pl.intensity=on*2.2});}
+
+// 4. plan tactile
+{const g=group(STATIONS[3].pos[0],STATIONS[3].pos[2],-Math.PI/2);
+ for(const sx of[-1,1])box(.08,1,.08,mats.dark,sx*1,.5,0,g);
+ const board=new T.Group();board.position.set(0,1.05,0);board.rotation.x=-.5;g.add(board);
+ box(2.4,.06,1.6,mats.white,0,0,0,board);
+ const rooms=[[-.8,-.4,.6,.6],[-.1,-.4,.6,.6],[.7,-.4,.8,.6],[-.6,.35,1,.6],[.55,.35,1,.6]];
+ rooms.forEach(([x,z,w,d],i)=>{box(w,.05,.04,mats.dark,x,.05,z-d/2,board);box(w,.05,.04,mats.dark,x,.05,z+d/2,board);box(.04,.05,d,mats.dark,x-w/2,.05,z,board);box(.04,.05,d,mats.dark,x+w/2,.05,z,board);
+   for(let k=0;k<3;k++)cyl(.02,.03,mats.orange,x-.06+k*.06,.05,z,board,8)});
+ box(2.2,.02,.12,mats.sky,0,.04,0,board);// couloir texturé
+ cyl(.06,.06,M('#4fb3e8',{emissive:'#4fb3e8',emissiveIntensity:.6}),-1,.06,.6,board);}
+
+// 5. bureau réglable
+{const g=group(STATIONS[4].pos[0],STATIONS[4].pos[2],Math.PI/2);
+ const top=new T.Group();g.add(top);
+ box(2.4,.06,1.1,mats.wood,0,0,0,top);monitor(top,0,.03,-.35);box(.12,.04,.12,mats.orange,1,.05,.4,top);
+ const legs=[];for(const sx of[-1,1]){box(.12,.5,.6,mats.dark,sx*1,.25,0,g);legs.push(box(.08,.5,.08,mats.metal,sx*1,.6,0,g))}
+ // fauteuil roulant simplifié
+ const w=new T.Group();w.position.set(0,0,1);w.rotation.y=Math.PI;g.add(w);
+ for(const sx of[-1,1]){const r=new T.Mesh(new T.TorusGeometry(.3,.03,8,24),mats.dark);r.position.set(sx*.3,.32,.05);r.rotation.y=Math.PI/2;r.castShadow=true;w.add(r)}
+ box(.5,.06,.45,mats.sky,0,.5,0,w);box(.5,.45,.05,mats.sky,0,.75,-.22,w);
+ anim.push(t=>{const h=reduce?.8:.8+Math.sin(t*.5)*.15;top.position.y=h;legs.forEach(l=>{l.position.y=(h+.5)/2;l.scale.y=(h-.45)/.5+.2})});}
+
+// 6. accueil
+{const g=group(STATIONS[5].pos[0],STATIONS[5].pos[2]);
+ cyl(.9,.05,mats.white,0,.75,0,g,40);cyl(.06,.75,mats.dark,0,.37,0,g);
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4;chair(g,Math.sin(a)*1.3,Math.cos(a)*1.3,a+Math.PI)}
+ box(.5,.02,.35,mats.white,.2,.79,.1,g);box(.3,.02,.2,mats.sky,-.3,.79,-.2,g);
+ // tableau blanc
+ box(2.4,1.3,.05,mats.white,0,1.6,2.4,g);for(const sx of[-1,1])box(.05,2.2,.05,mats.dark,sx*1.2,1.1,2.4,g);
+ box(.8,.06,.01,mats.orange,-.5,1.9,2.37,g);box(1.2,.06,.01,mats.sky,.1,1.6,2.37,g);}
+
+// décor : découpe laser + établi
+{const g=group(-9.5,-1,Math.PI/2);box(2.2,1,1.2,mats.grey,0,.5,0,g);box(2.2,.15,1.2,mats.dark,0,1.07,0,g);box(1.6,.02,.8,M('#9fd3f0',{transparent:true,opacity:.5}),0,1.16,0,g)}
+{const g=group(9.5,-.4,-Math.PI/2);table(g,3,1);for(let i=0;i<5;i++)box(.1,.3,.1,mats.metal,-1+i*.25,1.08,-.3,g);box(.5,.2,.3,mats.orange,.8,1.03,.1,g)}
+
+// ceiling lights glow
+for(const x of[-6,0,6])for(const z of[-4,3.5]){box(1.6,.05,.3,M('#ffffff',{emissive:'#ffffff',emissiveIntensity:.8}),x,4.2,z)}
+
+// ---------- camera control ----------
+const OV={target:new T.Vector3(0,.6,-.4),r:21,th:.55,ph:.95};
+const cam={target:OV.target.clone(),r:OV.r,th:OV.th,ph:OV.ph};
+const goal={target:OV.target.clone(),r:OV.r,th:OV.th,ph:OV.ph};
+const clampPh=p=>Math.max(.25,Math.min(1.45,p));
+function setGoal(o,instant){goal.target.copy(o.target);goal.r=o.r;goal.th=o.th;goal.ph=o.ph;if(instant||reduce){cam.target.copy(o.target);Object.assign(cam,{r:o.r,th:o.th,ph:o.ph})}}
+function shortest(a,b){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d}
+let drag=null,pts=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,moved:0}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;
+ if(pts.size===2){const [a,b]=[...pts.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const [c,d]=[...pts.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y);goal.r=Math.max(4,Math.min(30,goal.r*d0/d1));return}
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+ goal.th-=dx*.006;goal.ph=clampPh(goal.ph-dy*.005);if(reduce){cam.th=goal.th;cam.ph=goal.ph}});
+const up=e=>{pts.delete(e.pointerId);if(drag&&drag.moved<6&&pts.size===0)pick(e);drag=pts.size?drag:null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.r=Math.max(4,Math.min(30,goal.r*(1+Math.sign(e.deltaY)*.1)));if(reduce)cam.r=goal.r},{passive:false});
+
+// picking
+const ray=new T.Raycaster(),stGroups=[];
+scene.children.filter(o=>o.isGroup).slice(0,6).forEach((g,i)=>{g.userData.i=i;stGroups.push(g)});
+function pick(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+ const h=ray.intersectObjects(stGroups,true)[0];if(!h)return;let o=h.object;while(o&&o.userData.i===undefined)o=o.parent;if(o)go(o.userData.i)}
+
+// ---------- stations UI ----------
+function stationView(i){const s=STATIONS[i];const ang=Math.atan2(s.pos[0]*.25,s.pos[2]+9);return{target:new T.Vector3(s.pos[0],.9,s.pos[2]),r:5.2,th:shortest(cam.th,ang+ (s.pos[2]>0?0:0)),ph:1.05}}
+function go(i){cur=i;const s=STATIONS[i];
+ const v=stationView(i);
+ // regarder chaque poste depuis l'allée centrale
+ const dir=new T.Vector3(-s.pos[0]*.3,0,-s.pos[2]).normalize();v.th=shortest(cam.th,Math.atan2(dir.x,dir.z));
+ setGoal(v);
+ card.innerHTML=`<span class="tag">Poste ${i+1} sur ${STATIONS.length} · ${s.tag}</span><h2>${s.name}</h2>
+<dl><div><dt>La situation</dt><dd>${s.pb}</dd></div><div><dt>Notre solution</dt><dd>${s.sol}</dd></div><div><dt>Comment on la fabrique</dt><dd>${s.how}</dd></div></dl>
+<div class="row"><button class="btn" type="button" id="prev">Poste précédent</button><button class="btn solid" type="button" id="next">Poste suivant</button></div>`;
+ $('#prev').onclick=()=>go((i+STATIONS.length-1)%STATIONS.length);$('#next').onclick=()=>go((i+1)%STATIONS.length);
+ sync();live.textContent=`Poste ${i+1} : ${s.name}`}
+function overview(){cur=-1;setGoal(OV);cam.th=cam.th;goal.th=shortest(cam.th,OV.th);overviewCard();sync();live.textContent="Vue d'ensemble de l'atelier"}
+function sync(){list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===cur));hots.querySelectorAll('.hot').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===cur))}
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+hots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#overview').onclick=overview;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+ const n=+e.key;if(n>=1&&n<=STATIONS.length){go(n-1);e.preventDefault()}
+ else if(e.key==='Escape')overview();
+ else if(e.key==='ArrowRight'&&(document.activeElement===cv||document.activeElement===document.body)){go((cur+1)%STATIONS.length);e.preventDefault()}
+ else if(e.key==='ArrowLeft'&&(document.activeElement===cv||document.activeElement===document.body)){go((cur+STATIONS.length-1+(cur<0?1:0))%STATIONS.length);e.preventDefault()}
+ else if((e.key==='+'||e.key==='-')&&document.activeElement===cv){goal.r=Math.max(4,Math.min(30,goal.r*(e.key==='+'?.9:1.1)))}});
+
+// ---------- render loop ----------
+const hotEls=[...hots.children],tmp=new T.Vector3();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+const clock=new T.Clock();
+function frame(){const t=clock.getElapsedTime();const k=reduce?1:.08;
+ cam.target.lerp(goal.target,k);cam.r+=(goal.r-cam.r)*k;cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;
+ camera.position.set(cam.target.x+cam.r*Math.sin(cam.ph)*Math.sin(cam.th),cam.target.y+cam.r*Math.cos(cam.ph),cam.target.z+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));
+ camera.lookAt(cam.target);
+ anim.forEach(f=>f(reduce?0:t));
+ const W=stage.clientWidth,H=stage.clientHeight;
+ STATIONS.forEach((s,i)=>{tmp.set(s.pos[0],2.3,s.pos[2]).project(camera);const el=hotEls[i];
+   if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){el.classList.add('hide');return}
+   el.classList.remove('hide');el.style.transform=`translate(${(tmp.x*.5+.5)*W}px,${(-tmp.y*.5+.5)*H}px) translate(-50%,-100%)`});
+ renderer.render(scene,camera);requestAnimationFrame(frame)}
+overviewCard();frame();
+}
+}
+</script>
+</body>
+</html>
